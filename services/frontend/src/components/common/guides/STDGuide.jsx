@@ -31,8 +31,8 @@ const STDGuide = () => {
         </ListItem>
         <ListItem>
           <ListItemText
-            primary='Flatten Test Cases of a Single Suite'
-            secondary='Display only the test cases directly linked to a single selected suite.'
+            primary='Automatic Flattening'
+            secondary='Flatten single-suite test cases is handled automatically when exactly one suite is selected.'
           />
         </ListItem>
 
