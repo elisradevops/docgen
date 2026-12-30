@@ -24,7 +24,7 @@ services:
     build:
       context: ../..
       dockerfile: services/content-control/dockerfile
-    command: npm run start
+    command: node ./bin/index.js
     volumes:
       - ./:/usr/src/app
     ports:

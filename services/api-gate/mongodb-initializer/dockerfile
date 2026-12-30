@@ -1,6 +1,8 @@
 ARG MONGO_IMAGE=mongo:latest
 
 FROM ${MONGO_IMAGE}
+# Security updates released since the base image was built
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 # Copy configuration file
 COPY mongod.conf /etc/mongod.conf

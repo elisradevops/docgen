@@ -36,6 +36,7 @@ This repository holds no Helm chart; the real deployment files are in production
 - Old and new pods run side by side during an upgrade. A change to what one service sends another must stay compatible, or both are released together.
 - Each service needs a readiness probe, and enough shutdown time to finish a document that is being generated.
 - An upgrade should restart only the services whose image or settings changed.
+- The Node images no longer contain `npm` or `npx`. A deployment that overrides a container command with `npm run …` must call `node` instead.
 - `ADO_ALLOWED_ORG_URLS` must be set for api-gate, content-control and the download manager, or requests are refused. api-gate and the frontend (with its VSIX) are released together. A company CA must be mounted (`NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`).
 
 ## Storage already installed: remove anonymous write once

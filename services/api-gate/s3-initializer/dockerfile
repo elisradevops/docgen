@@ -1,6 +1,8 @@
 ARG UBUNTU_IMAGE=ubuntu:24.04
 
 FROM ${UBUNTU_IMAGE}
+# Security updates released since the base image was built
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /usr/app
 COPY . . 
 

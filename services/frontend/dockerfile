@@ -19,6 +19,8 @@ COPY . .
 RUN npm run build
 
 FROM ${NGINX_IMAGE}
+# Security updates released since the base image was built
+RUN apk upgrade --no-cache
 RUN apk add --no-cache file
 ## Remove default nginx index page
 RUN rm -rf /usr/share/nginx/html/*
