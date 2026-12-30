@@ -27,3 +27,13 @@ Generates Word and Excel documents from Azure DevOps data.
 - The same applies to `html-minifier-terser` and `cheerio` in content-control: they shape the HTML that reaches Word.
 - MongoDB: never move the major version on existing data.
 - Ask before committing or pushing. Do not add AI attribution to commits. Never commit secrets or production host names.
+
+## Kubernetes and Helm: check before the first upgrade
+
+This repository holds no Helm chart; the real deployment files are in production. Read them and report concerns before upgrading:
+
+- Services must reach each other by Kubernetes service name, not by fixed address.
+- Old and new pods run side by side during an upgrade. A change to what one service sends another must stay compatible, or both are released together.
+- Each service needs a readiness probe, and enough shutdown time to finish a document that is being generated.
+- An upgrade should restart only the services whose image or settings changed.
+- `ADO_ALLOWED_ORG_URLS` must be set for content-control and the download manager, or requests are refused. A company CA must be mounted (`NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`).
