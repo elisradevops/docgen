@@ -49,6 +49,8 @@ services:
       MINIOROOTUSER: 'your-root-user'
       MINIOROOTPASSWORD: 'your-root-password'
   dg-content-control:
+    environment:
+      ADO_ALLOWED_ORG_URLS: "${ADO_ALLOWED_ORG_URLS}"
     image: elisradevops/docgen-content-control:latest
     ports:
       - '3000:3000'
@@ -67,6 +69,8 @@ services:
       <<: *common-vars
     command: server --address 0.0.0.0:9000  --console-address ":4000" /data
   python-download-service:
+    environment:
+      ADO_ALLOWED_ORG_URLS: "${ADO_ALLOWED_ORG_URLS}"
     image: elisradevops/docgen-download-manager:latest
     ports:
       - '8000:8000'

@@ -39,6 +39,9 @@ sys.modules.setdefault("PIL.Image", image_module)
 
 from attachment_service import AttachmentService
 
+# The token is only sent to listed servers; these are the ones the tests call.
+os.environ["ADO_ALLOWED_ORG_URLS"] = "https://dev.azure.com/org,https://ado.example/org"
+
 
 class AttachmentServiceAuthTests(unittest.TestCase):
     def create_service(self, token):

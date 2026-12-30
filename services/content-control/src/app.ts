@@ -1,3 +1,4 @@
+import { enforceAllowedOrgUrl } from './utils/allowedOrgUrls';
 import express from "express";
 import * as bodyParser from "body-parser";
 import { Routes } from "./routes";
@@ -45,5 +46,7 @@ export default class App {
     const jsonBodyLimitBytes = Number(process.env.API_JSON_BODY_MAX_BYTES || 50 * 1024 * 1024);
     this.app.use(bodyParser.json({ limit: jsonBodyLimitBytes }));
     this.app.use(bodyParser.urlencoded({ extended: false, limit: jsonBodyLimitBytes }));
+    // Every call to Azure DevOps goes through this service, so the address allow-list is enforced here.
+    this.app.use(enforceAllowedOrgUrl);
   }
 }

@@ -100,6 +100,30 @@ class AttachmentService:
           'Authorization': 'Basic ' + authorization
         }
 
+    @staticmethod
+    def _origin(url):
+        """scheme://host:port in lower case, or None for anything that is not a plain http(s) address."""
+        try:
+            parts = urlsplit(str(url).strip())
+            scheme = parts.scheme.lower()
+            default_port = {"http": 80, "https": 443}.get(scheme)
+            if not default_port or not parts.hostname or parts.username or parts.password:
+                return None
+            return f"{scheme}://{parts.hostname.lower()}:{parts.port or default_port}"
+        except ValueError:
+            return None
+
+    def _headers_for(self, url):
+        """Image addresses come from work item text, so the user's token goes only to the servers listed in
+        ADO_ALLOWED_ORG_URLS. Other images are still fetched, without it. requests drops the header itself
+        when a redirect leads to another host."""
+        allowed = {self._origin(entry) for entry in os.environ.get("ADO_ALLOWED_ORG_URLS", "").split(",")}
+        allowed.discard(None)
+        if self._origin(url) in allowed:
+            return self.headers
+        self._log("token_withheld", reason="host is not in ADO_ALLOWED_ORG_URLS")
+        return {}
+
     _SENSITIVE_QUERY_KEY = re.compile(r"sig|token|key|secret|pat|password|auth", re.IGNORECASE)
 
     @classmethod
@@ -212,7 +236,7 @@ class AttachmentService:
                         # An image URL stored with its id in the query (e.g. ...attachments?FileNameGUID=...) is
                         # requested as stored, so the parameter joins the existing query instead of opening a second one.
                         self.url + ("&" if "?" in self.url else "?") + "download=true",
-                        headers=self.headers
+                        headers=self._headers_for(self.url)
                     )
                     http_info = self._response_info(azure_response)
                     azure_response.raise_for_status()
