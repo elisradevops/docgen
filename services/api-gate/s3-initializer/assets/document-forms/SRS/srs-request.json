@@ -1,0 +1,13 @@
+{
+  "documentTitle": "srs-document",
+  "templateFiles": ["srs-template"],
+  "contentControls": [
+    {
+      "type": "srs-document",
+      "title": "srs-document-content-control",
+      "skin": "srs-skin"
+    }
+  ],
+  "tabIndex": 4,
+  "isDebug": false
+}
