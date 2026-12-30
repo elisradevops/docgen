@@ -35,6 +35,10 @@ class TokenScopeTests(unittest.TestCase):
     def test_no_token_at_all_when_the_setting_is_missing(self):
         self.assertEqual({}, self.headers_sent_to("https://tfs.example/x.png", allowed=None))
 
+    def test_checks_the_server_certificate(self):
+        with patch.object(AttachmentService, "_session", None):
+            self.assertIsNot(AttachmentService._get_session().verify, False)
+
 
 if __name__ == "__main__":
     unittest.main()

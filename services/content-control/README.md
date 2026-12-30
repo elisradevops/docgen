@@ -42,6 +42,8 @@ docker run -p 3000:3000 elisradevops/docgen-content-control
 
 ## Environment variables
 
+**Certificates are checked.** If Azure DevOps uses a company certificate authority, mount its PEM file and set `NODE_EXTRA_CA_CERTS` to it (the download manager needs `REQUESTS_CA_BUNDLE`). Without it, every call to Azure DevOps fails.
+
 **Required:** `ADO_ALLOWED_ORG_URLS` lists the Azure DevOps collections DocGen may talk to, comma separated (for example `https://tfs.example/tfs/Collection`). Requests naming any other server get 403, and with the setting empty every request does. The download manager needs the same value: it sends the user's token only to these hosts, so list every host name under which work item images are stored.
 
 Key environment variables used by the service:

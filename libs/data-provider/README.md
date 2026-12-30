@@ -67,7 +67,7 @@ Not published on its own. `services/content-control` builds this library from so
 
 ## Rules and cautions
 
-- The HTTP client in `src/helpers/tfs.ts` sets `rejectUnauthorized: false`, so server certificates are **not verified**. Changing that needs the server's CA to be trusted where this runs.
+- Server certificates are verified. For a company certificate authority set `NODE_EXTRA_CA_CERTS` in the service that uses this library.
 - Saved legacy keys (for example `linkedMomQueries`) stay accepted by `GetSharedQueries`.
 - New reads against large projects must stay bounded (batch and limit concurrency).
 

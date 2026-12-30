@@ -21,7 +21,7 @@ class AttachmentService:
     
     @classmethod
     def _get_session(cls):
-        """Get or create a requests session with connection pooling and SSL configuration"""
+        """Get or create a requests session with connection pooling"""
         if cls._session is None:
             cls._session = requests.Session()
             
@@ -43,9 +43,7 @@ class AttachmentService:
             cls._session.mount("http://", adapter)
             cls._session.mount("https://", adapter)
             
-            # Disable SSL verification by default for corporate environments
-            cls._session.verify = False
-            print("DEBUG: SSL verification DISABLED by default")
+            # Certificates are checked. For a company CA, mount it and set REQUESTS_CA_BUNDLE to its path.
         
         return cls._session
     def __init__(self, bucket_name, minio_end_point, minio_access_key, minio_secret_key, url, ext, project_name, token, is_base64=False, base64_chunks=None):

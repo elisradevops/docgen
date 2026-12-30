@@ -29,7 +29,6 @@ const sharedHttpsAgent = new https.Agent({
   keepAlive: true,
   maxSockets: ADO_PROXY_MAX_SOCKETS,
   keepAliveMsecs: 300000,
-  rejectUnauthorized: false,
 });
 
 const normalizeOrgUrl = (value: string) => {

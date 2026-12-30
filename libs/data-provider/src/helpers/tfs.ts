@@ -20,8 +20,6 @@ export class TFSServices {
             keepAlive: true,
             maxSockets: 50,
             keepAliveMsecs: 300000,
-            // Disable SSL certificate validation
-            rejectUnauthorized: false,
           }),
           timeout: 30000,
         }
