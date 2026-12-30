@@ -1,0 +1,22 @@
+[
+  { "name": "frontend", "path": "services/frontend", "kind": "node", "versionFile": "services/frontend/package.json", "node": "22",
+    "images": [
+      { "name": "docgen-frontend", "dockerfile": "services/frontend/dockerfile", "context": "services/frontend" },
+      { "name": "docgen-vsix-builder", "dockerfile": "services/frontend/src/deployment/dockerfile.vsix-builder", "context": "services/frontend" } ] },
+  { "name": "api-gate", "path": "services/api-gate", "kind": "node", "versionFile": "services/api-gate/package.json", "node": "22",
+    "exclude": ["services/api-gate/download-manager", "services/api-gate/s3-initializer", "services/api-gate/mongodb-initializer", "services/api-gate/docs"],
+    "images": [ { "name": "docgen-api-gate", "dockerfile": "services/api-gate/dockerfile", "context": "services/api-gate" } ] },
+  { "name": "content-control", "path": "services/content-control", "kind": "node", "versionFile": "services/content-control/package.json", "node": "18",
+    "dependsOn": ["data-provider", "skins"],
+    "images": [ { "name": "docgen-content-control", "dockerfile": "services/content-control/dockerfile", "context": "." } ] },
+  { "name": "json-to-word", "path": "services/json-to-word", "kind": "dotnet", "versionFile": "services/json-to-word/src/JsonToWord.csproj",
+    "images": [ { "name": "docgen-json-to-word", "dockerfile": "services/json-to-word/dockerfile", "context": "services/json-to-word" } ] },
+  { "name": "data-provider", "path": "libs/data-provider", "kind": "node-lib", "versionFile": "libs/data-provider/package.json", "node": "20", "images": [] },
+  { "name": "skins", "path": "libs/skins", "kind": "node-lib", "versionFile": "libs/skins/package.json", "node": "20", "images": [] },
+  { "name": "download-manager", "path": "services/api-gate/download-manager", "kind": "helper", "versionFile": "services/api-gate/download-manager/VERSION",
+    "images": [ { "name": "docgen-download-manager", "dockerfile": "services/api-gate/download-manager/dockerfile", "context": "services/api-gate/download-manager" } ] },
+  { "name": "s3-initializer", "path": "services/api-gate/s3-initializer", "kind": "helper", "versionFile": "services/api-gate/s3-initializer/VERSION",
+    "images": [ { "name": "docgen-initializer", "dockerfile": "services/api-gate/s3-initializer/dockerfile", "context": "services/api-gate/s3-initializer" } ] },
+  { "name": "mongodb-initializer", "path": "services/api-gate/mongodb-initializer", "kind": "helper", "versionFile": "services/api-gate/mongodb-initializer/VERSION",
+    "images": [ { "name": "docgen-mongodb", "dockerfile": "services/api-gate/mongodb-initializer/dockerfile", "context": "services/api-gate/mongodb-initializer" } ] }
+]

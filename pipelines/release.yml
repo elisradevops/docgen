@@ -1,0 +1,26 @@
+# Builds one service at the version in its version file, pushes it to the registry and tags the commit.
+# Raise the version first (node tools/release/bump.mjs <service>) through a pull request.
+# Manual only. Draft: not yet run on a TFS server.
+trigger: none
+pr: none
+parameters:
+  - name: service
+    type: string
+    values: [frontend, api-gate, content-control, json-to-word, download-manager, s3-initializer, mongodb-initializer]
+  - name: dryRun
+    type: boolean
+    default: true
+variables:
+  - template: vars.yml
+pool: $(agentPool)
+steps:
+  - checkout: self
+    fetchDepth: 0
+    persistCredentials: true
+  - task: Docker@2
+    displayName: Sign in to the registry
+    inputs:
+      command: login
+      containerRegistry: $(registryConnection)
+  - script: node tools/release/publish.mjs ${{ parameters.service }} "$(dockerRegistry)" ${{ parameters.dryRun }}
+    displayName: Build, push and tag

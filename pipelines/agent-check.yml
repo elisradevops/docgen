@@ -1,0 +1,11 @@
+# Run by hand once per agent pool, then paste the log into the inventory.
+trigger: none
+pr: none
+parameters:
+  - name: pool
+    type: string
+pool: ${{ parameters.pool }}
+steps:
+  - checkout: self
+  - pwsh: ./tools/inventory/prod-inventory.ps1
+    displayName: Read-only inventory

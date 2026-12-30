@@ -2,16 +2,16 @@
 
 DocGen produces engineering documents (SRS, STD, STP, STR, SVD, traceability, test and release documents) from Azure DevOps and SharePoint data, using Word and Excel templates.
 
-## Repositories
+## Parts
 
-| Repository | Stack | Role | Ships as |
+| Folder | Stack | Role | Ships as |
 |---|---|---|---|
-| `docgen-frontend` | React, Vite, MobX, nginx | UI and Azure DevOps extension | images `docgen-frontend`, `docgen-vsix-builder` |
-| `docgen-api-gate` | Express, TypeScript | the HTTP gateway: orchestration, files, SharePoint, favorites, diagnostics | image `docgen-api-gate` and three helper images |
-| `docgen-content-control` | Express, TypeScript | fetches data and builds the content of each document section | image `docgen-content-control` |
-| `docgen-data-provider-package` | TypeScript library | Azure DevOps API access | npm `@elisra-devops/docgen-data-provider` |
-| `docgen-dg-skins-package` | TypeScript library | data to Word-shaped JSON | npm `@elisra-devops/docgen-skins` |
-| `docgen-json-to-word` | ASP.NET Core 6, OpenXML | renders Word and Excel files | image `docgen-json-to-word` |
+| `services/frontend` | React, Vite, MobX, nginx | UI and Azure DevOps extension | images `docgen-frontend`, `docgen-vsix-builder` |
+| `services/api-gate` | Express, TypeScript | the HTTP gateway: orchestration, files, SharePoint, favorites, diagnostics | image `docgen-api-gate` and three helper images |
+| `services/content-control` | Express, TypeScript | fetches data and builds the content of each document section | image `docgen-content-control` |
+| `libs/data-provider` | TypeScript library | Azure DevOps API access | built into content-control |
+| `libs/skins` | TypeScript library | data to Word-shaped JSON | built into content-control |
+| `services/json-to-word` | ASP.NET Core 6, OpenXML | renders Word and Excel files | image `docgen-json-to-word` |
 
 ## How the parts connect
 
@@ -52,9 +52,9 @@ sequenceDiagram
   GW-->>UI: document URL
 ```
 
-## Contracts that cross repositories
+## Contracts that cross folders
 
-A change to any of these touches more than one repository:
+A change to any of these touches more than one folder:
 
 | Contract | Producer → consumer |
 |---|---|
@@ -65,9 +65,7 @@ A change to any of these touches more than one repository:
 
 ## Release order
 
-1. `data-provider` and `dg-skins` (libraries).
-2. `content-control`, after raising their versions in its `package.json`.
-3. `json-to-word`, `api-gate` and its helper images, `frontend` and the VSIX builder.
+Release only what changed (`npm run affected`). A library change means releasing `content-control`, which builds both libraries from source.
 
 ## Running it locally
 
@@ -86,23 +84,9 @@ The gateway finds the others through `dgContentControlUrl`, `jsonToWordPostUrl`,
 
 ## Release and deployment
 
-Today each repository releases from GitHub Actions on merge to `main`: tests, a version bump from the commit messages, then images to Docker Hub (`elisradevops/...`) and libraries to npm.
+Each service has its own version and tag (`<service>-v1.2.3`). Pipelines in `pipelines/` build images, push them to the registry and tag the commit; deployments use exact image tags. Steps: `docs/runbooks/release.md`.
 
-After the move to Azure DevOps Server, those workflows don't run. Pipelines there must keep the same version rules, push images and npm packages to JFrog, and use exact image tags in deployments. Dependencies and base images must also come through JFrog.
-
-### npm libraries and JFrog
-
-The two libraries are published, not deployed. Only images are deployed.
-
-```mermaid
-flowchart LR
-  DP[data-provider] -- npm publish --> NPM[(JFrog npm)]
-  SK[dg-skins] -- npm publish --> NPM
-  NPM -- npm ci in the image build --> CC[content-control image]
-  CC -- docker push --> DR[(JFrog Docker)] --> RUN[Deployment]
-```
-
-Publish to the npm local repository and install from the virtual one. Every image build that installs npm packages needs the registry settings, passed as a build secret. The steps are in the READMEs of the two libraries and of `docgen-content-control`.
+The two libraries are not published: the `content-control` image builds them from `libs/`. The registry only needs to proxy third-party packages.
 
 ## Logging
 

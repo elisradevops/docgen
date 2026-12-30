@@ -1,5 +1,7 @@
 # Build stage
-FROM node:22-slim as build
+ARG NODE_IMAGE=node:22-slim
+
+FROM ${NODE_IMAGE} as build
 WORKDIR /usr/src/app
 
 COPY . ./
@@ -9,7 +11,7 @@ RUN npm install typescript -g
 RUN npm run build
 
 # Final stage
-FROM node:22-slim
+FROM ${NODE_IMAGE}
 WORKDIR /usr/src/app
 
 # Mongoose 5.x calls util.isArray (deprecated, DEP0044) and prints the warning on first use. Only

@@ -1,0 +1,2 @@
+*.sh text eol=lf
+services/api-gate/s3-initializer/mc binary

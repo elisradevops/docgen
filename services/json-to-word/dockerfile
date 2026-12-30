@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build-env
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:6.0
+
+FROM ${SDK_IMAGE} AS build-env
 WORKDIR /app
 ARG APP_VERSION
 
@@ -18,7 +20,7 @@ RUN if [ -n "$APP_VERSION" ]; then \
     fi
 
 # Build runtime image
-FROM mcr.microsoft.com/dotnet/sdk:6.0
+FROM ${SDK_IMAGE}
 ENV ASPNETCORE_URLS=http://+:5000  
 WORKDIR /app
 COPY --from=build-env /app/out .

@@ -21,7 +21,9 @@ services:
       MINIOROOTUSER: "your-root-user"
       MINIOROOTPASSWORD: "your-root-password"
   dg-content-control:
-    build: .
+    build:
+      context: ../..
+      dockerfile: services/content-control/dockerfile
     command: npm run start
     volumes:
       - ./:/usr/src/app

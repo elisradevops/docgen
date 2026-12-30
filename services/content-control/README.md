@@ -314,30 +314,11 @@ Recommended workflow:
 
 ## Release
 
-Today (GitHub Actions, merge to `main`): `release.yml` bumps the version and pushes `elisradevops/docgen-content-control` to Docker Hub. After the move to Azure DevOps Server the pipeline there must do the same, install the two DocGen libraries from the JFrog npm repository, and push the image to the JFrog Docker repository with an exact version tag.
-
-Publish `docgen-data-provider` and `docgen-skins` first, then raise their versions in `package.json` here.
-
-How this service fits the rest of DocGen: `docs/system-overview.md` in `docgen-api-gate`.
-
-## Installing packages from JFrog
-
-The image build must install from the JFrog npm **virtual** repository, which serves both the `@elisra-devops` libraries and public packages. The current `dockerfile` passes no registry settings, so it uses the public registry. Change its install step to read them from a build secret, so the token isn't stored in the image (keep the retry settings):
-
-```dockerfile
-RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
-```
+The image is built from the repository root, because it includes the two libraries from `libs/`:
 
 ```bash
-docker build --secret id=npmrc,src=.npmrc -t <jfrog>/<docker-repo>/docgen-content-control:<version> .
+docker build -f services/content-control/dockerfile .
 ```
 
-The pipeline creates `.npmrc` with `registry=https://<jfrog>/artifactory/api/npm/<npm-virtual>/` and the token (JFrog's "Set Me Up" gives the exact lines). Never commit it. `--mount=type=secret` needs BuildKit.
+See `docs/runbooks/release.md`. How this service fits the rest: `services/api-gate/docs/system-overview.md`.
 
-`package-lock.json` lists public npm addresses; npm normally replaces them with the configured registry. Confirm that with a first build.
-
-To take a new library version:
-
-```bash
-npm install @elisra-devops/docgen-data-provider@<version>   # or docgen-skins
-```

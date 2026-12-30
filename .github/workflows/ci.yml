@@ -1,0 +1,54 @@
+# Builds and tests only what changed. Nothing is published from GitHub.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || git diff --name-only "$BASE" HEAD -- tools .github | grep -q .; then
+            names=$(node -p "JSON.stringify(require('./tools/services.json').map(s=>s.name))")
+          else
+            names=$(node tools/release/affected.mjs --base "$BASE")
+          fi
+          node -e "const a=require('./tools/services.json').filter(s=>$names.includes(s.name));console.log('matrix='+JSON.stringify({include:a.map(s=>({name:s.name,path:s.path,kind:s.kind,node:s.node||'22',images:s.images}))}))" >> "$GITHUB_OUTPUT"
+  check:
+    needs: changes
+    if: needs.changes.outputs.matrix != '{"include":[]}'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ matrix.node }}' }
+      - name: Libraries must come from libs/
+        run: node tools/ci/check-lib-links.mjs
+      - name: Build the libraries
+        if: matrix.name == 'content-control'
+        run: for l in data-provider skins; do (cd libs/$l && npm ci && npm run build); done
+      - name: Lint, build, test
+        if: startsWith(matrix.kind, 'node')
+        working-directory: ${{ matrix.path }}
+        run: npm ci && npm run lint && npm run build && npm test
+      - name: Build images (no push)
+        if: matrix.images[0]
+        env:
+          IMAGES: ${{ toJSON(matrix.images) }}
+        run: |
+          node -e "for(const i of JSON.parse(process.env.IMAGES))console.log(i.name,i.dockerfile,i.context)" |
+            while read -r name dockerfile context; do docker build -f "$dockerfile" -t "$name:ci" "$context"; done

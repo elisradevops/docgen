@@ -68,14 +68,7 @@ To try a change inside content-control before publishing, run `npm pack` here an
 
 ## Release
 
-Today (GitHub Actions):
-
-- Pull requests to `main`: `ci.yml` (lint, test) and `npm-token.yml`, which blocks the merge if the publish token is missing or expired.
-- Merge to `main`: `release.yml` builds, bumps the version from the commit messages, commits `CI: bumps version to X.Y.Z [skip ci]`, publishes to npm, and reverts the bump if publishing fails. Changes only under `.github/` don't publish.
-
-After the move to Azure DevOps Server these workflows don't run. The pipeline that replaces them must keep the same behaviour and publish to the JFrog npm repository.
-
-**Release order:** publish this package before `docgen-content-control`, then raise the dependency version there.
+Not published on its own. `services/content-control` builds this library from source, so a change here ships when `content-control` is released. Run `npm run sync:libs` from the root to try it locally.
 
 ## Rules
 
@@ -83,26 +76,3 @@ After the move to Azure DevOps Server these workflows don't run. The pipeline th
 - Legacy saved data keys (for example `testCaseLinkedMom`, now "related items") stay accepted.
 - Tests come with every behaviour change.
 
-## Publishing to JFrog
-
-This is a library: it is published, not deployed. `docgen-content-control` installs it while its image is built.
-
-| JFrog npm repository | Purpose |
-|---|---|
-| local | holds the `@elisra-devops` packages (publish here) |
-| remote | proxies the public npm registry |
-| virtual | combines both (install from here) |
-
-The pipeline, on merge to `main`:
-
-1. Raise the version (a published version can't be overwritten).
-2. Install, test, build and publish, with the credentials coming from the pipeline's secret store:
-
-```bash
-npm ci
-npm test
-npm run build
-npm publish --registry https://<jfrog>/artifactory/api/npm/<npm-local>/
-```
-
-3. In `docgen-content-control`, install the new version, commit `package.json` and `package-lock.json`, build and push its image, and update the image tag in the deployment. The change reaches production only after this step.

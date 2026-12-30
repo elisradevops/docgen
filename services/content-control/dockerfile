@@ -1,23 +1,30 @@
-FROM node:18 AS build
-WORKDIR /usr/src/app
-COPY package*.json ./
-# Harden npm install against transient network resets in CI/buildx (arm64/QEMU).
+# Build from the repository root:  docker build -f services/content-control/dockerfile .
+ARG NODE_IMAGE=node:18
+
+FROM ${NODE_IMAGE} AS build
+WORKDIR /usr/src
 RUN npm config set fetch-retries 5 \
     && npm config set fetch-retry-mintimeout 20000 \
     && npm config set fetch-retry-maxtimeout 120000 \
-    && npm config set fetch-timeout 300000 \
-    && npm ci
-COPY . ./
+    && npm config set fetch-timeout 300000
+COPY libs/data-provider libs/data-provider
+COPY libs/skins libs/skins
+RUN cd libs/data-provider && npm ci && npm run build && rm -rf node_modules
+RUN cd libs/skins && npm ci && npm run build && rm -rf node_modules
+WORKDIR /usr/src/services/content-control
+COPY services/content-control/package*.json services/content-control/.npmrc ./
+RUN npm ci
+COPY services/content-control ./
 RUN npm run build
 RUN npm prune --omit=dev
 
 # --------------BUILD END------------------
 
-FROM node:18
+FROM ${NODE_IMAGE}
 WORKDIR /usr/src/app
-COPY --from=build /usr/src/app/package*.json ./
-COPY --from=build /usr/src/app/node_modules ./node_modules
-COPY --from=build /usr/src/app/bin /usr/src/app
+COPY --from=build /usr/src/services/content-control/package*.json ./
+COPY --from=build /usr/src/services/content-control/node_modules ./node_modules
+COPY --from=build /usr/src/services/content-control/bin /usr/src/app
 EXPOSE 3000
 
 CMD ["node","index.js"]

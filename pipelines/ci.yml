@@ -1,0 +1,13 @@
+# Attach as a Build Validation policy on main (Azure Repos ignores `pr:` in YAML).
+# Builds every image without pushing. Draft: not yet run on a TFS server.
+trigger: none
+variables:
+  - template: vars.yml
+pool: $(agentPool)
+steps:
+  - checkout: self
+    fetchDepth: 0
+  - script: node tools/ci/check-lib-links.mjs
+    displayName: Libraries must come from libs/
+  - script: node -e "for(const s of require('./tools/services.json'))for(const i of s.images)console.log(i.name,i.dockerfile,i.context)" | while read -r name dockerfile context; do docker build -f "$dockerfile" -t "$name:ci" "$context" || exit 1; done
+    displayName: Build all images

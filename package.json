@@ -1,0 +1,11 @@
+{
+  "name": "docgen",
+  "private": true,
+  "description": "Scripts only. Each service and library keeps its own dependencies and lock file.",
+  "scripts": {
+    "affected": "node tools/release/affected.mjs",
+    "bump": "node tools/release/bump.mjs",
+    "check:libs": "node tools/ci/check-lib-links.mjs",
+    "sync:libs": "node tools/sync-libs.mjs"
+  }
+}

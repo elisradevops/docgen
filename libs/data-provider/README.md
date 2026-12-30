@@ -63,44 +63,13 @@ npm run build      # tsc -> bin/
 
 ## Release
 
-Today (GitHub Actions):
-
-- Pull requests to `main`: `ci.yml` and `npm-token.yml` (blocks the merge if the publish token is missing or expired).
-- Merge to `main` (or a manual run): `release.yml` builds, bumps the version from the commit messages, skips publishing if that version is already on npm, publishes, and reverts the bump if publishing fails.
-
-After the move to Azure DevOps Server the replacing pipeline must keep this behaviour and publish to the JFrog npm repository.
-
-**Release order:** publish before `docgen-content-control`, then raise the dependency version there.
+Not published on its own. `services/content-control` builds this library from source, so a change here ships when `content-control` is released. Run `npm run sync:libs` from the root to try it locally.
 
 ## Rules and cautions
 
 - The HTTP client in `src/helpers/tfs.ts` sets `rejectUnauthorized: false`, so server certificates are **not verified**. Changing that needs the server's CA to be trusted where this runs.
 - Saved legacy keys (for example `linkedMomQueries`) stay accepted by `GetSharedQueries`.
 - New reads against large projects must stay bounded (batch and limit concurrency).
-
-## Publishing to JFrog
-
-This is a library: it is published, not deployed. `docgen-content-control` installs it while its image is built.
-
-| JFrog npm repository | Purpose |
-|---|---|
-| local | holds the `@elisra-devops` packages (publish here) |
-| remote | proxies the public npm registry |
-| virtual | combines both (install from here) |
-
-The pipeline, on merge to `main`:
-
-1. Raise the version (a published version can't be overwritten).
-2. Install, test, build and publish, with the credentials coming from the pipeline's secret store:
-
-```bash
-npm ci
-npm test
-npm run build
-npm publish --registry https://<jfrog>/artifactory/api/npm/<npm-local>/
-```
-
-3. In `docgen-content-control`, install the new version, commit `package.json` and `package-lock.json`, build and push its image, and update the image tag in the deployment. The change reaches production only after this step.
 
 ## License
 
