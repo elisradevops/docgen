@@ -6,7 +6,7 @@ WORKDIR /usr/src/app
 
 COPY . ./
 
-RUN npm install
+RUN npm ci
 RUN npm install typescript -g
 RUN npm run build
 
@@ -20,7 +20,7 @@ WORKDIR /usr/src/app
 ENV NODE_OPTIONS=--disable-warning=DEP0044
 
 COPY --from=build /usr/src/app/package*.json ./
-RUN npm install --production
+RUN npm ci --omit=dev
 
 COPY --from=build /usr/src/app/bin /usr/src/app
 

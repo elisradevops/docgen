@@ -6,7 +6,7 @@
   { "name": "api-gate", "path": "services/api-gate", "kind": "node", "versionFile": "services/api-gate/package.json", "node": "22",
     "exclude": ["services/api-gate/download-manager", "services/api-gate/s3-initializer", "services/api-gate/mongodb-initializer", "services/api-gate/docs"],
     "images": [ { "name": "docgen-api-gate", "dockerfile": "services/api-gate/dockerfile", "context": "services/api-gate" } ] },
-  { "name": "content-control", "path": "services/content-control", "kind": "node", "versionFile": "services/content-control/package.json", "node": "18",
+  { "name": "content-control", "path": "services/content-control", "kind": "node", "versionFile": "services/content-control/package.json", "node": "22",
     "dependsOn": ["data-provider", "skins"],
     "images": [ { "name": "docgen-content-control", "dockerfile": "services/content-control/dockerfile", "context": "." } ] },
   { "name": "json-to-word", "path": "services/json-to-word", "kind": "dotnet", "versionFile": "services/json-to-word/src/JsonToWord.csproj",

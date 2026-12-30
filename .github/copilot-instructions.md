@@ -6,7 +6,7 @@ Generates Word and Excel documents from Azure DevOps data.
 |---|---|---|
 | `services/frontend` | Azure DevOps extension and web UI | React, Vite |
 | `services/api-gate` | HTTP gateway, storage, SharePoint; three helper images inside | Node, TypeScript |
-| `services/content-control` | Builds the document content | Node 18, TypeScript |
+| `services/content-control` | Builds the document content | Node 22, TypeScript |
 | `services/json-to-word` | Turns JSON into Word and Excel | .NET 6 |
 | `libs/data-provider`, `libs/skins` | Used only by content-control, built from source | TypeScript |
 | `libs/html2openxml` | Reference source of the custom DLL; nothing builds from it | C# |

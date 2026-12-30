@@ -9,7 +9,7 @@ WORKDIR /react-ui
 COPY package*.json ./
 
 # Install dependencies (prefer ci, fall back to install if lockfile is out of sync)
-RUN npm ci || npm install
+RUN npm ci
 
 # Copy application sources
 COPY . .
