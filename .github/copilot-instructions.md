@@ -37,3 +37,13 @@ This repository holds no Helm chart; the real deployment files are in production
 - Each service needs a readiness probe, and enough shutdown time to finish a document that is being generated.
 - An upgrade should restart only the services whose image or settings changed.
 - `ADO_ALLOWED_ORG_URLS` must be set for content-control and the download manager, or requests are refused. A company CA must be mounted (`NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`).
+
+## Storage already installed: remove anonymous write once
+
+Releases before this change let anyone upload to and delete from the `templates`, `document-forms`, `attachments` and `content-controls` buckets. Fix an existing installation directly, for each bucket:
+
+```bash
+mc anonymous set download <alias>/templates   # older mc: mc policy set download <alias>/templates
+```
+
+Do not rerun the storage setup job to do this: it deletes `document-forms` and `templates/shared` and reloads them from the image.

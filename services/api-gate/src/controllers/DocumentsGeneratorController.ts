@@ -567,9 +567,9 @@ export class DocumentsGeneratorController {
           projectName: body.teamProjectName || body.projectName,
           outputType: 'json',
           templateUrl: body.templateFile || body.templateUrl || '',
-          minioEndPoint: body?.uploadProperties?.ServiceUrl || process.env.MINIOSERVER,
-          minioAccessKey: body?.uploadProperties?.AwsAccessKeyId || process.env.MINIO_ROOT_USER,
-          minioSecretKey: body?.uploadProperties?.AwsSecretAccessKey || process.env.MINIO_ROOT_PASSWORD,
+          minioEndPoint: process.env.MINIOSERVER,
+          minioAccessKey: process.env.MINIO_ROOT_USER,
+          minioSecretKey: process.env.MINIO_ROOT_PASSWORD,
           attachmentsBucketName: 'attachments',
           contentControlOptions: {
             data: {
@@ -595,19 +595,13 @@ export class DocumentsGeneratorController {
     });
   }
 
+  // Where the result is stored, and with which keys, is the server's decision: a caller who could name it
+  // could have documents written to a server of their own.
   private applyUploadDefaults(documentRequest: DocumentRequest) {
-    if (!documentRequest.uploadProperties.AwsAccessKeyId) {
-      documentRequest.uploadProperties.AwsAccessKeyId = process.env.MINIO_ROOT_USER;
-    }
-    if (!documentRequest.uploadProperties.AwsSecretAccessKey) {
-      documentRequest.uploadProperties.AwsSecretAccessKey = process.env.MINIO_ROOT_PASSWORD;
-    }
-    if (!documentRequest.uploadProperties.Region) {
-      documentRequest.uploadProperties.Region = process.env.MINIO_REGION;
-    }
-    if (!documentRequest.uploadProperties.ServiceUrl) {
-      documentRequest.uploadProperties.ServiceUrl = process.env.MINIOSERVER;
-    }
+    documentRequest.uploadProperties.AwsAccessKeyId = process.env.MINIO_ROOT_USER;
+    documentRequest.uploadProperties.AwsSecretAccessKey = process.env.MINIO_ROOT_PASSWORD;
+    documentRequest.uploadProperties.Region = process.env.MINIO_REGION;
+    documentRequest.uploadProperties.ServiceUrl = process.env.MINIOSERVER;
   }
 
   private normalizeBucket(documentRequest: DocumentRequest) {
