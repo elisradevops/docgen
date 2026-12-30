@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "baseUrl": "./src",
+    "allowJs": true,
+    "checkJs": true,
+    "outDir": "./bin",
+    "declaration": true,
+    "sourceMap": true,
+    "strict": true,
+    "lib": ["ES2017", "DOM"],
+    "types": ["node", "jest"],
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictPropertyInitialization": false
+  },
+  "include": [
+    "**/*.ts"
+    // "test/test.ts",
+    // "test/sample.ts",
+    // "models/tfs-data.ts",
+    // "src/index.ts",
+    // "helpers/tfs.ts",
+    // "helpers/helper.ts"
+  ]
+}
