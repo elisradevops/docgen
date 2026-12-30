@@ -1,6 +1,6 @@
 # stage1 as builder
 ARG NODE_IMAGE=node:22-slim
-ARG NGINX_IMAGE=nginx:alpine
+ARG NGINX_IMAGE=nginx:1.30-alpine
 
 FROM ${NODE_IMAGE} as builder
 WORKDIR /react-ui

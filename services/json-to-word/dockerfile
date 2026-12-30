@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:6.0
+ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:6.0
 
 FROM ${SDK_IMAGE} AS build-env
 WORKDIR /app
@@ -19,8 +20,8 @@ RUN if [ -n "$APP_VERSION" ]; then \
       dotnet publish -c Release -o out; \
     fi
 
-# Build runtime image
-FROM ${SDK_IMAGE}
+# Build runtime image: the runtime only, without the SDK
+FROM ${RUNTIME_IMAGE}
 ENV ASPNETCORE_URLS=http://+:5000  
 WORKDIR /app
 COPY --from=build-env /app/out .
