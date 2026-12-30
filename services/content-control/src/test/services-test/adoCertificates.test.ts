@@ -26,7 +26,7 @@ describe('calls to Azure DevOps', () => {
     await fetch(`${base}/azure/projects`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orgUrl: ORG, token: 'token' }),
+      body: JSON.stringify({ orgUrl: ORG, token: 'aaa.bbb.ccc' }),
     });
     const agent = get.mock.calls[0][1]?.httpsAgent;
     expect(agent).toBeDefined();
