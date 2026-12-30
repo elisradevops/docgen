@@ -33,6 +33,7 @@ describe('JFrog service connection that the caller cannot read (empty 200)', () 
   });
 
   afterAll(async () => {
+    server.closeAllConnections(); // Node 18 keeps idle connections open, so close() would wait for them
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
