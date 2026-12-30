@@ -16,6 +16,11 @@ jest.mock('../../util/logger', () => ({
   error: jest.fn(),
 }));
 
+// The login in front of every route has its own tests (test/routes/gatewayLogin.test.ts).
+jest.mock('../../helpers/auth/requireAdoUser', () => ({
+  requireAdoUser: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 describe('DataProviderController HTTP integration', () => {
   beforeEach(() => {
     jest.clearAllMocks();

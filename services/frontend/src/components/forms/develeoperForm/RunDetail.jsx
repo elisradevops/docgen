@@ -1,3 +1,4 @@
+import { openSignedLink } from '../../../utils/gatewayAuth';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -312,7 +313,7 @@ const RunDetail = ({ runId, onBack, onOpenCompare, onShowInLogs }) => {
               <Button size='small' variant='contained' onClick={handleCompareToBaseline} disabled={comparing}>
                 {comparing ? 'Finding baseline…' : 'Compare to baseline'}
               </Button>
-              <Button size='small' variant='outlined' component='a' href={getDiagnosticsRunReportUrl(run.runId)}>
+              <Button size='small' variant='outlined' onClick={() => openSignedLink(getDiagnosticsRunReportUrl(run.runId))}>
                 Download report
               </Button>
             </Stack>

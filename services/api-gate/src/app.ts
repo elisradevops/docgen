@@ -7,6 +7,7 @@ import multer from 'multer'; // Import multer
 import { getAllowedOrigins } from './util/authConfig';
 import logger from './util/logger';
 import { attachRunContext, installRunIdForwarding } from './util/runContext';
+import { requireAdoUser } from './helpers/auth/requireAdoUser';
 
 // Installed once at module load: every `import axios from 'axios'` elsewhere in this repo
 // (DocumentsGeneratorController, JsonDocumentGenerator, ...) resolves to this same
@@ -39,6 +40,8 @@ export default class App {
     this.app.use(attachRunContext);
     this.config();
     this.app.use(injectRootSpan);
+    // Before every route: the caller must be someone Azure DevOps knows.
+    this.app.use(requireAdoUser);
     this.routePrv.routes(this.app, this.upload); // Pass multer instance to routes
     // Safety net: without this, an async middleware rejection (e.g.
     // requireSession hitting a Mongo error not already caught locally) is

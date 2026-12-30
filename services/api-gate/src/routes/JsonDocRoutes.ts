@@ -1,3 +1,4 @@
+import { isLinkable, signPath } from '../helpers/auth/signedLinks';
 import { Request, Response } from 'express';
 import axios from 'axios';
 import fs from 'fs';
@@ -550,6 +551,12 @@ export class Routes {
       });
     });
 
+    app.route('/links/sign').post((req: Request, res: Response) => {
+      const paths: unknown[] = Array.isArray(req.body?.paths) ? req.body.paths.slice(0, 2000) : [];
+      const links: Record<string, string> = {};
+      for (const path of paths) if (isLinkable(path)) links[path] = signPath(path);
+      res.status(200).json({ links });
+    });
     app.route('/jsonDocument').get((req: Request, res: Response) => {
       res.status(200).json({ status: 'online - ' + moment().format() });
     });

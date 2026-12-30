@@ -6,6 +6,11 @@ import * as path from 'path';
 import { withLocalAgent } from '../utils/localSupertest';
 import * as mongodbUtil from '../../util/mongodb';
 
+// The login in front of every route has its own tests (test/routes/gatewayLogin.test.ts).
+jest.mock('../../helpers/auth/requireAdoUser', () => ({
+  requireAdoUser: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 describe('JsonDocRoutes', () => {
   beforeEach(() => {
     jest.clearAllMocks();

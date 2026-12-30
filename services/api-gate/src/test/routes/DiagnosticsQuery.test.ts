@@ -69,6 +69,11 @@ function findOneChain(result: unknown) {
   return chain;
 }
 
+// The login in front of every route has its own tests (test/routes/gatewayLogin.test.ts).
+jest.mock('../../helpers/auth/requireAdoUser', () => ({
+  requireAdoUser: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 describe('GET /diagnostics/overview, /diagnostics/issues, /diagnostics/issues/:issueId', () => {
   let prevReadyState: number;
   let connectSpy: jest.SpyInstance;

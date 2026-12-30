@@ -1,3 +1,4 @@
+import { openSignedLink } from '../../../utils/gatewayAuth';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -450,7 +451,7 @@ const RunCompare = ({ a: initialA, b: initialB, onBack }) => {
         {/* Actions */}
         <Stack direction='row' spacing={1.5} sx={{ mt: 1.5 }} alignItems='center'>
           {reportUrl ? (
-            <Link href={reportUrl} variant='body2' underline='hover'>
+            <Link component='button' onClick={() => openSignedLink(reportUrl)} variant='body2' underline='hover'>
               Download report
             </Link>
           ) : null}

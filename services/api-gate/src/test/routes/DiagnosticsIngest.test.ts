@@ -25,6 +25,11 @@ const mockInsertMany = LogEvent.insertMany as jest.Mock;
 const mockCountDocuments = LogEvent.countDocuments as jest.Mock;
 const mockUpsertIssuesForEvents = upsertIssuesForEvents as jest.Mock;
 
+// The login in front of every route has its own tests (test/routes/gatewayLogin.test.ts).
+jest.mock('../../helpers/auth/requireAdoUser', () => ({
+  requireAdoUser: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 describe('POST /diagnostics/logs', () => {
   const ORIGINAL_TOKEN = process.env.DIAGNOSTICS_INGEST_TOKEN;
   let prevReadyState: number;

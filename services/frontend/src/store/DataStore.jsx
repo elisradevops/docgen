@@ -1,3 +1,4 @@
+import { setGatewayCredentials, signLinks } from '../utils/gatewayAuth';
 import { observable, action, makeObservable, computed, runInAction } from 'mobx';
 import { v4 as uuidV4 } from 'uuid';
 import { setRequestContextProvider } from '../utils/requestContext';
@@ -649,6 +650,14 @@ const toSafeDate = (value) => {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? new Date(0) : parsed;
 };
+/** Replaces each item's gateway address with its signed form. */
+const signItemLinks = async (items) => {
+  const signed = await signLinks(items.map((item) => item.url));
+  items.forEach((item, index) => {
+    item.url = signed[index];
+  });
+};
+
 class DocGenDataStore {
   azureRestClient = new RestApi(azureDevopsUrl, azureDevopsPat);
   adoOrgUrl = azureDevopsUrl;
@@ -1022,6 +1031,7 @@ class DocGenDataStore {
     this.azureRestClient = new RestApi(normalizedUrl, pat);
     this.adoOrgUrl = normalizedUrl;
     this.adoToken = pat;
+    setGatewayCredentials(normalizedUrl, pat);
   }
 
   hasAdoCredentials() {
@@ -2346,8 +2356,10 @@ class DocGenDataStore {
             )}`;
           });
         }
-        this.documents = safe;
-        return safe;
+        return signItemLinks(safe).then(() => {
+          this.documents = safe;
+          return safe;
+        });
       })
       .catch((err) => {
         logger.error(`Error occurred while fetching documents: ${err.message}`);
@@ -2381,7 +2393,7 @@ class DocGenDataStore {
     const requestId = ++this.templatesForDownloadRequestId;
 
     this.templatesForDownloadPromise = getBucketFileList('templates', null, true, effectiveProjectName, true)
-      .then((data) => {
+      .then(async (data) => {
         // Process the data to fix the URLs
         const processedData = (data || [])
           .filter((item) => isAllowedTemplateFileName(item?.name))
@@ -2403,6 +2415,8 @@ class DocGenDataStore {
             objectName,
           )}`;
         });
+
+        await signItemLinks(processedData);
 
         // A slower, now-superseded request (for a project the user has
         // since switched away from) must not overwrite what a newer

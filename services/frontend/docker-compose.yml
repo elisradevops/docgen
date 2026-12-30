@@ -33,6 +33,7 @@ services:
     ports:
       - '30001:3000'
     environment:
+      ADO_ALLOWED_ORG_URLS: "${ADO_ALLOWED_ORG_URLS}"
       <<: *common-vars
       MINIO_ENDPOINT: 's3'
       dgContentControlUrl: 'http://dg-content-control:3000'

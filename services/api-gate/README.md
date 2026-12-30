@@ -137,3 +137,15 @@ After the move to Azure DevOps Server, the pipelines there must do the same and 
 - Keep request handling and integrations here; document logic belongs in content-control, rendering in json-to-word.
 - Keep the existing tracing (Jaeger) and run-context logging on new flows.
 - Never log tokens, PATs or request bodies that may hold them.
+
+## Who may call the gateway
+
+Every route needs an Azure DevOps user: the collection address and token, as `X-Ado-Org-Url` and `X-Ado-PAT` headers or as the `tfsCollectionUri` and `PAT` body fields. The gateway asks that collection who the token belongs to.
+
+- `ADO_ALLOWED_ORG_URLS` (**required**): the collections accepted, comma separated. Empty refuses every call.
+- A company certificate authority is added with `NODE_EXTRA_CA_CERTS`.
+- Open without a token: `/health`, `/ready`, `/auth/*`. `POST /diagnostics/logs` uses `DIAGNOSTICS_INGEST_TOKEN`.
+- Browser downloads use links signed by `POST /links/sign`; they last 8 hours.
+- **Release the gateway and the frontend (and its VSIX) together.** An older frontend is refused.
+- Before the first release, list every pipeline or tool that calls the gateway: each must send a token.
+

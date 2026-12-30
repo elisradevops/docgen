@@ -35,6 +35,11 @@ afterAll(() => {
   delete process.env.ACCESS_PROBE;
 });
 
+// The login in front of every route has its own tests (test/routes/gatewayLogin.test.ts).
+jest.mock('../../helpers/auth/requireAdoUser', () => ({
+  requireAdoUser: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 describe('DocumentsGeneratorController HTTP integration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
