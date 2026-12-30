@@ -1,0 +1,29 @@
+# Creates the DocGen Azure DevOps extension.
+# Run by hand; download the .vsix from the build's artifacts. The agent needs Node 22.
+# Leave version empty for a date based one. An update must have a higher version than the installed extension.
+# Draft: not yet run on a TFS server.
+trigger: none
+pr: none
+parameters:
+  - name: version
+    type: string
+    default: ''
+variables:
+  - template: vars.yml
+pool: $(agentPool)
+steps:
+  - checkout: self
+  - script: npm ci
+    workingDirectory: services/frontend
+    displayName: Install packages
+  - script: npm run vsix -- --out "$(Build.ArtifactStagingDirectory)"
+    workingDirectory: services/frontend
+    displayName: Create VSIX
+    env:
+      VERSION: '${{ parameters.version }}'
+      APP_COMMIT: '$(Build.SourceVersion)'
+      JSON_DOCUMENT_URL: '$(apiGateUrl)'
+  - task: PublishBuildArtifacts@1
+    inputs:
+      pathToPublish: $(Build.ArtifactStagingDirectory)
+      artifactName: vsix

@@ -86,9 +86,31 @@ The app reads the backend address from `window.APP_CONFIG.JSON_DOCUMENT_URL` at 
 
 - **Container:** set `JSON_DOCUMENT_URL`. At start, `src/deployment/env-uri-init.sh` writes `config.js`, adds it to `index.html` and starts nginx.
 - **Local development:** serve a `config.js` that defines the same object, or generate one with `src/deployment/inject-config.sh` (`TARGET_DIR` = the folder being served).
-- **Azure DevOps extension:** build the VSIX with the builder image (`src/deployment/dockerfile.vsix-builder`, `run-vsix-builder.sh`, `build-extension-from-container.sh`), which takes its files from a running frontend container.
+- **Azure DevOps extension:** see [Create the VSIX](#create-the-vsix).
 
 All Azure DevOps calls go through the backend with the headers `X-Ado-Org-Url` and `X-Ado-PAT`.
+
+## Create the VSIX
+
+Both routes run the same script and give the same package.
+
+**Without Docker** (Node 22; Windows included):
+
+```bash
+npm ci
+JSON_DOCUMENT_URL=https://<api-gate> npm run vsix -- --version 1.2.3
+```
+
+**With Docker:**
+
+```bash
+docker build -f src/deployment/dockerfile.vsix-builder -t docgen-vsix-builder .
+docker run --rm -e JSON_DOCUMENT_URL=https://<api-gate> -e VERSION=1.2.3 -v "$PWD/out:/out" docgen-vsix-builder
+```
+
+**From Azure DevOps Server:** run `../../pipelines/vsix.yml` by hand and download the `vsix` artifact.
+
+`JSON_DOCUMENT_URL` is required. Run these from `services/frontend`; the package is in `ado-extension/out/` or `out/`. Without a version, a date based one is used (`YYYY.MMDD.HHMM`, UTC). An update must have a **higher** version than the installed extension, so if the installed one is date based, stay with dates. In PowerShell, set the setting first with `$env:NAME = "value"`. `vsix-build-info.txt`, next to the package, records what went into it.
 
 ## Using the App
 

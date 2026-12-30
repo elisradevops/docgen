@@ -7,7 +7,8 @@
     "build": "vite build",
     "test": "vitest run",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "vsix": "node scripts/make-vsix.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.2",
@@ -62,6 +63,7 @@
     "playwright-core": "^1.55.1",
     "requirejs": "^2.3.7",
     "terser": "^5.44.0",
+    "tfx-cli": "0.24.2",
     "tslib": "^2.8.1",
     "vite": "^7.1.2",
     "vitest": "^4.0.18"

@@ -3,3 +3,4 @@ variables:
   agentPool: '<linux-pool-with-docker>'
   dockerRegistry: '<jfrog-host>/<docker-repo>'
   registryConnection: '<jfrog-service-connection>'
+  apiGateUrl: 'https://<api-gate-host>'

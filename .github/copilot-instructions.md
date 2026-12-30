@@ -28,6 +28,10 @@ Generates Word and Excel documents from Azure DevOps data.
 - MongoDB: never move the major version on existing data.
 - Ask before committing or pushing. Do not add AI attribution to commits. Never commit secrets or production host names.
 
+## VSIX
+
+Use `npm run vsix` in `services/frontend` or `pipelines/vsix.yml`; see the frontend README, "Create the VSIX".
+
 ## Kubernetes and Helm: check before the first upgrade
 
 This repository holds no Helm chart; the real deployment files are in production. Read them and report concerns before upgrading:
